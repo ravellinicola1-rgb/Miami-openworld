@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Miami Beach Open World</title>
+  <style>
+    body { margin: 0; overflow: hidden; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.0/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+  // Scene
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x87ceeb); // cielo blu
+
+  // Camera
+  const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+  camera.position.set(0, 5, 10);
+
+  // Renderer
+  const renderer = new THREE.WebGLRenderer({antialias: true});
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.body.appendChild(renderer.domElement);
+
+  // Controls
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+
+  // Luce
+  const light = new THREE.DirectionalLight(0xffffff, 1);
+  light.position.set(10, 20, 10);
+  scene.add(light);
+
+  // Terreno / strade
+  const roadGeometry = new THREE.BoxGeometry(50, 0.1, 5);
+  const roadMaterial = new THREE.MeshStandardMaterial({color: 0x333333});
+  const road = new THREE.Mesh(roadGeometry, roadMaterial);
+  road.position.set(0, 0, 0);
+  scene.add(road);
+
+  // Spiaggia
+  const sandGeometry = new THREE.BoxGeometry(100, 0.1, 50);
+  const sandMaterial = new THREE.MeshStandardMaterial({color: 0xffd9a6});
+  const sand = new THREE.Mesh(sandGeometry, sandMaterial);
+  sand.position.set(0, -0.05, -25);
+  scene.add(sand);
+
+  // Mare
+  const waterGeometry = new THREE.BoxGeometry(200, 0.1, 200);
+  const waterMaterial = new THREE.MeshStandardMaterial({color: 0x1ca3ec, transparent:true, opacity:0.7});
+  const water = new THREE.Mesh(waterGeometry, waterMaterial);
+  water.position.set(0, -0.1, -100);
+  scene.add(water);
+
+  // Edifici semplici
+  function addBuilding(x, z, width, height, depth, color) {
+    const geo = new THREE.BoxGeometry(width, height, depth);
+    const mat = new THREE.MeshStandardMaterial({color: color});
+    const building = new THREE.Mesh(geo, mat);
+    building.position.set(x, height/2, z);
+    scene.add(building);
+  }
+
+  // Esempio edifici Miami Beach
+  addBuilding(-10, 5, 3, 6, 3, 0xff5555);
+  addBuilding(-5, 5, 2.5, 8, 2.5, 0x55ff55);
+  addBuilding(5, 5, 3, 7, 3, 0x5555ff);
+
+  // Mustang stilizzata
+  const carGeometry = new THREE.BoxGeometry(2, 1, 4);
+  const carMaterial = new THREE.MeshStandardMaterial({color: 0x000000});
+  const car = new THREE.Mesh(carGeometry, carMaterial);
+  car.position.set(0, 0.5, 0);
+  scene.add(car);
+
+  // Movimento semplice con tasti WASD
+  const keys = {};
+  window.addEventListener('keydown', (e) => keys[e.key.toLowerCase()] = true);
+  window.addEventListener('keyup', (e) => keys[e.key.toLowerCase()] = false);
+
+  function animate() {
+    requestAnimationFrame(animate);
+
+    // Movimento auto
+    if(keys['w']) car.position.z -= 0.2;
+    if(keys['s']) car.position.z += 0.2;
+    if(keys['a']) car.position.x -= 0.2;
+    if(keys['d']) car.position.x += 0.2;
+
+    // Telecamera segue auto
+    camera.position.x = car.position.x + 5;
+    camera.position.z = car.position.z + 10;
+    camera.lookAt(car.position);
+
+    renderer.render(scene, camera);
+  }
+
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+</script>
+</body>
+</html>
